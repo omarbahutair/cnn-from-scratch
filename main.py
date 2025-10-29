@@ -180,5 +180,5 @@ def main():
     with open(mnist_cnn_model, "wb") as f:
         pickle.dump(mnist_cnn, f)
 
-main()
+# main()
 
