@@ -7,7 +7,7 @@ import pickle
 
 from ann import ANN
 from util import one_hot
-from model_names import mnist_cnn_model
+from model_names import mnist_cnn_model, mnist_cnn_model_convolve
 
 
 class CNN:
@@ -51,7 +51,7 @@ class CNN:
     def process_filter(self, image: np.ndarray, filter: np.ndarray):
         assert self.filters_size == filter.shape, f'Invalid filter size {filter.shape} != {self.filters.size}'
 
-        convolved_image = self.relu(correlate2d(image, filter, mode='valid'))
+        convolved_image = self.relu(convolve2d(image, filter, mode='valid'))
 
         return convolved_image
 
@@ -119,8 +119,8 @@ class CNN:
             pooled_image = pooled_images[i]
             unpooled_image_gradient = self.unpool(img, pooled_image, processed_images_gradients[i])
 
-            processed_images_gradients.append(convolve2d(unpooled_image_gradient, filter, mode='full'))
-            filters_gradients.append(correlate2d(pooled_images[i + 1], unpooled_image_gradient, mode='valid'))
+            processed_images_gradients.append(correlate2d(unpooled_image_gradient, filter, mode='full'))
+            filters_gradients.append(np.flip(correlate2d(pooled_images[i + 1], unpooled_image_gradient, mode='valid')))
 
         learning_rate = 0.01
 
@@ -166,7 +166,7 @@ def main():
     print('Highest probability: ', np.argmax(initial_output))
 
     start = time.time_ns()
-    mnist_cnn.fit(dataset, output, test_dataset[:1000], one_hot(test_labels[:1000]), epochs=6)
+    mnist_cnn.fit(dataset, output, test_dataset[:1000], one_hot(test_labels[:1000]), epochs=7)
     end = time.time_ns()
 
     print(f'Training time: {(end - start) / 1e6} ms')
@@ -177,8 +177,7 @@ def main():
     print('Predictions: ', final_output)
     print('Highest probability: ', np.argmax(final_output))
 
-    with open(mnist_cnn_model, "wb") as f:
+    with open(mnist_cnn_model_convolve, "wb") as f:
         pickle.dump(mnist_cnn, f)
 
 # main()
-

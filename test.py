@@ -8,11 +8,11 @@ from tensorflow.keras.datasets import mnist
 import numpy as np
 
 from main import CNN
-from model_names import mnist_cnn_model
+from model_names import mnist_cnn_model, mnist_cnn_model_convolve
 
 
 def main():
-    with open(mnist_cnn_model, "rb") as f:
+    with open(mnist_cnn_model_convolve, "rb") as f:
         model = pickle.load(f)
 
     if type(model) != CNN:
